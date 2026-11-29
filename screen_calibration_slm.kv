@@ -1,0 +1,327 @@
+#:kivy 2.1.0
+
+<ScreenCalibrationSLM>:
+    MDBoxLayout:
+        orientation: "vertical"
+
+		# header layout
+        MDBoxLayout:
+            id: header_layout
+            orientation: "horizontal"
+            padding: 20
+			spacing: 20
+			size_hint_y: 0.2
+			md_bg_color: "#111111"
+                    
+            Image:
+                id: logo
+                source: app.logo_company
+                size_hint_x: 0.15
+                allow_stretch: True 
+
+			MDBoxLayout:
+				orientation: "vertical"
+				size_hint_x: 0.7
+
+				MDLabel:
+					id: lb_title            
+					text: "VEHICLE INSPECTION INTEGRATION MANAGEMENT SYSTEM"
+					halign: "left"
+					valign: "middle"
+					font_style: 'H4'
+					theme_text_color: "Custom"
+					text_color: "#FFFFFF"
+
+				MDLabel:
+					id: lb_subtitle            
+					text: "SOUND LEVEL & WINDOW TINT METER"
+					halign: "left"
+					valign: "middle"
+					font_style: 'H5'
+					theme_text_color: "Custom"
+					text_color: "#FFFFFF"
+
+			MDBoxLayout:
+				orientation: "vertical"
+				size_hint_x: 0.15
+
+				MDLabel:
+					id: lb_time
+					text: "12:34:00"
+					halign: "center"
+					valign: "middle"
+					font_style: 'H6'
+					theme_text_color: "Custom"
+					text_color: "#FFFFFF"
+
+				MDLabel:
+					id: lb_date
+					text: "17/08/2024"
+					halign: "center"
+					valign: "middle"
+					font_style: 'H6'
+					theme_text_color: "Custom"
+					text_color: "#FFFFFF"
+
+				MDLabel:
+					id: lb_operator
+					text: "Nama Operator"
+					halign: "center"
+					valign: "middle"
+					font_style: 'H6'
+					theme_text_color: "Custom"
+					text_color: "#FFFFFF"
+
+				MDLabel:
+					id: lb_comm
+					text: "Status : Disconnected"
+					halign: "center"
+					valign: "middle"
+					font_style: 'H6'
+					theme_text_color: "Custom"
+
+
+		# main layout
+		MDBoxLayout:
+			orientation: "horizontal"
+			size_hint_y: 0.7
+			padding: 20
+			spacing: 20
+
+			# === PANEL KIRI: PEMBACAAN MIC LIVE ===
+			MDBoxLayout:
+				orientation: "vertical"
+				size_hint_x: 0.6
+				spacing: 10
+
+				MDCard:
+					orientation: "vertical"
+					padding: 20
+					size_hint_y: 0.6
+					md_bg_color: "#FFFFFF"
+
+					MDLabel:
+						text: "PEMBACAAN MIC (LIVE)"
+						halign: "center"
+						font_style: 'H5'
+						size_hint_y: 0.2
+
+					MDLabel:
+						id: lb_live_db
+						text: "-"
+						halign: "center"
+						font_style: 'H1'
+						size_hint_y: 0.6
+
+					MDLabel:
+						text: "dB (menurut kalibrasi yang sedang aktif)"
+						halign: "center"
+						font_style: 'H6'
+						size_hint_y: 0.2
+
+				MDCard:
+					orientation: "vertical"
+					padding: 20
+					size_hint_y: 0.4
+					md_bg_color: "#ECECEC"
+
+					MDLabel:
+						id: lb_live_rms
+						text: "RMS Mentah (rata-rata 1 detik): -"
+						font_style: 'H6'
+						markup: True
+
+					MDLabel:
+						id: lb_live_peak
+						text: "RMS Puncak (1 detik): -"
+						font_style: 'H6'
+						markup: True
+
+					MDLabel:
+						id: lb_mic_name
+						text: "Mic: -"
+						font_style: 'Subtitle1'
+
+					MDLabel:
+						id: lb_cal_info
+						text: "Kalibrasi aktif: -"
+						font_style: 'Subtitle1'
+
+			# === PANEL KANAN: INPUT KALIBRASI ===
+			MDCard:
+				orientation: "vertical"
+				size_hint_x: 0.4
+				padding: 20
+				spacing: 10
+				md_bg_color: "#FFFFFF"
+
+				MDLabel:
+					text: "KALIBRASI SOUND LEVEL METER"
+					halign: "center"
+					font_style: 'H5'
+					size_hint_y: None
+					height: self.texture_size[1] + dp(10)
+
+				MDLabel:
+					text: "1. Bunyikan suara yang stabil di depan mic dan alat acuan.\n2. Tunggu angka di alat acuan stabil.\n3. Ketik angka tersebut, tekan TAMBAH DATA.\n4. Ulangi untuk minimal 3 level suara berbeda (pelan - keras).\n5. Tekan HITUNG & SIMPAN."
+					font_style: 'Subtitle1'
+					size_hint_y: None
+					height: self.texture_size[1]
+					text_size: self.width, None
+
+				MDTextField:
+					id: tx_ref_db
+					hint_text: "Nilai dB dari Sound Level Meter acuan"
+					mode: "rectangle"
+					input_filter: "float"
+					text_color_normal: "#000000"
+					text_color_focus: "#000000"
+					hint_text_color_normal: "#000000"
+					hint_text_color_focus: "#000000"
+					size_hint_y: None
+					height: dp(48)
+
+				MDRectangleFlatIconButton:
+					icon: "plus"
+					text: "TAMBAH DATA"
+					theme_text_color: "Custom"
+					text_color: "#FFFFFF"
+					md_bg_color: "#4471C4"
+					size_hint_x: 1
+					on_press: root.add_data_point()
+
+				ScrollView:
+					MDLabel:
+						id: data_log
+						text: ""
+						font_style: 'Subtitle1'
+						size_hint_y: None
+						height: self.texture_size[1]
+						text_size: self.width, None
+
+				MDLabel:
+					id: lb_result
+					text: "Hasil: -"
+					font_style: 'Subtitle1'
+					markup: True
+					size_hint_y: None
+					height: self.texture_size[1] + dp(6)
+					text_size: self.width, None
+
+				MDBoxLayout:
+					orientation: "horizontal"
+					spacing: 10
+					size_hint_y: None
+					height: dp(40)
+
+					MDRectangleFlatIconButton:
+						icon: "calculator-variant"
+						text: "HITUNG & SIMPAN"
+						theme_text_color: "Custom"
+						text_color: "#FFFFFF"
+						md_bg_color: "#2CA02C"
+						size_hint_x: 0.5
+						on_press: root.calculate_and_save()
+
+					MDRectangleFlatIconButton:
+						icon: "delete-sweep"
+						text: "BERSIHKAN"
+						theme_text_color: "Custom"
+						text_color: "#FFFFFF"
+						md_bg_color: "#FF2A2A"
+						size_hint_x: 0.5
+						on_press: root.clear_data()
+
+				MDRectangleFlatIconButton:
+					icon: "keyboard-return"
+					text: "KEMBALI KE MENU UTAMA"
+					theme_text_color: "Custom"
+					text_color: "#EEEEEE"
+					md_bg_color: "#FF2A2A"
+					size_hint_x: 1
+					on_press: root.exec_navigate_main()
+
+		# footer layout
+        MDBoxLayout:
+            orientation: "horizontal"
+			size_hint_y: 0.1
+
+			MDBoxLayout:
+				orientation: "horizontal"
+				padding: 20
+				spacing: 20
+				md_bg_color: "#4471C4"
+				size_hint_x: 0.4
+				
+				AsyncImage:
+					id: img_pemkab
+					source:'assets/images/logo-pandeglang.png'
+					size_hint_x: 0.1
+					allow_stretch: True  
+
+				AsyncImage:
+					id: img_dishub
+					source:'assets/images/logo-dishub.png'
+					size_hint_x: 0.1
+					allow_stretch: True  
+
+				MDBoxLayout:
+					orientation: "vertical"
+					size_hint_x: 0.8
+
+					MDLabel:
+						id: lb_pemkab
+						text: "PEMERINTAH KABUPATEN PANDEGLANG"
+						halign: "left"
+						valign: "middle"
+						theme_text_color: "Custom"
+						text_color: "#EEEEEE"						
+						font_style: 'Subtitle1'
+
+					MDLabel:
+						id: lb_dishub
+						text: "DINAS PERHUBUNGAN"
+						halign: "left"
+						valign: "middle"
+						theme_text_color: "Custom"
+						text_color: "#EEEEEE"
+						font_style: 'Subtitle1'
+
+					MDLabel:
+						id: lb_unit			
+						text: "UNIT PELAKSANA UJI BERKALA KENDARAAN BERMOTOR"
+						halign: "left"
+						valign: "middle"
+						theme_text_color: "Custom"
+						text_color: "#EEEEEE"
+						font_style: 'Subtitle1'
+
+					MDLabel:
+						id: lb_unit_address
+						text: "Jl. Sukamanah, Kaduhejo, Kabupaten Pandeglang, Banten. 42252"
+						halign: "left"
+						valign: "middle"
+						md_bg_color: "#EEEEEE"
+						theme_text_color: "Custom"
+						text_color: "#000000"
+						font_style: 'Subtitle1'
+
+			MDBoxLayout:
+				orientation: "vertical"
+				padding: 20
+				spacing: 20
+				md_bg_color: "#FFC000"
+				size_hint_x: 0.6
+
+				MDLabel:			
+					text: "INFORMASI"
+					halign: "left"
+					valign: "middle"
+					font_style: 'H5'
+
+				MDLabel:
+					id: lb_info
+					text: "Silahkan Login untuk menggunakan aplikasi"
+					halign: "left"
+					valign: "middle"
+					font_style: 'H6'

@@ -1,5 +1,5 @@
-# Headlight, Sound Level & Window Tint Meter
- Desktop application for Headlight, Sound Level & Window Tint Meter
+# Sound Level & Window Tint Meter
+ Desktop application for Sound Level & Window Tint Meter
 
 ## for Windows OS
 Install git for windows

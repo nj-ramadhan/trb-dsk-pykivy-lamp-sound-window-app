@@ -7,6 +7,7 @@
 #:include screen_menu.kv
 #:include screen_wtm.kv
 #:include screen_slm.kv
+#:include screen_calibration_slm.kv
 
 
 # ScreenManager:
@@ -43,4 +44,8 @@
         id: screen_slm
         name: 'screen_slm'
         screen_manager: screen_manager
-  
+
+    ScreenCalibrationSLM:
+        id: screen_calibration_slm
+        name: 'screen_calibration_slm'
+        screen_manager: screen_manager
