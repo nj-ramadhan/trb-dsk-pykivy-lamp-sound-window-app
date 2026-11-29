@@ -217,15 +217,14 @@
 							pos_hint: {'x':.0, 'y':.0}
 
 						MDRectangleFlatIconButton:
-							id: bt_reload
-							text: "ULANGI"
-							icon: "reload"
+							id: bt_start
+							text: "MULAI"
+							icon: "play"
 							theme_text_color: "Custom"
 							text_color: "#EEEEEE"
-							md_bg_color: "#FF2A2A"
+							md_bg_color: "#FF8C00"
 							pos_hint: {'x':.175, 'y':.06}
-							disabled: True
-							on_press: root.exec_reload()
+							on_press: root.exec_start()
 
 						MDRectangleFlatIconButton:
 							id: bt_save

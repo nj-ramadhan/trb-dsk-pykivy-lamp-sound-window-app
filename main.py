@@ -258,6 +258,7 @@ audio = None
 mic_index = None
 stream = None
 flag_slm_stat = False  # True = mic SLM tersedia (online)
+slm_ada_hasil = False  # True = pengukuran SLM sudah selesai dan ada hasil yang bisa disimpan
 
 def mic_slm_tersedia():
     """Mic SLM dianggap online kalau mic di config (mic_device) ditemukan,
@@ -647,18 +648,18 @@ class ScreenMain(MDScreen):
             screen_wtm.ids.lb_nama.text = str(dt_nama)
             screen_wtm.ids.lb_jenis_kendaraan.text = str(dt_jenis_kendaraan)
 
+            # SLM manual: MULAI aktif saat tidak mengukur, SIMPAN hanya kalau sudah ada hasil
+            screen_slm.ids.bt_start.disabled = flag_play
+            screen_slm.ids.bt_start.text = "ULANGI" if slm_ada_hasil else "MULAI"
+            screen_slm.ids.bt_start.icon = "reload" if slm_ada_hasil else "play"
+            screen_slm.ids.bt_save.disabled = flag_play or not slm_ada_hasil
+
             if(not flag_play):
-                screen_slm.ids.bt_save.md_bg_color = colors['Green']['200']
-                screen_slm.ids.bt_save.disabled = False
-                screen_slm.ids.bt_reload.md_bg_color = colors['Red']['A200']
-                screen_slm.ids.bt_reload.disabled = False
                 screen_wtm.ids.bt_save.md_bg_color = colors['Green']['200']
                 screen_wtm.ids.bt_save.disabled = False
                 screen_wtm.ids.bt_reload.md_bg_color = colors['Red']['A200']
                 screen_wtm.ids.bt_reload.disabled = False
             else:
-                screen_slm.ids.bt_reload.disabled = True
-                screen_slm.ids.bt_save.disabled = True
                 screen_wtm.ids.bt_reload.disabled = True
                 screen_wtm.ids.bt_save.disabled = True
 
@@ -673,7 +674,7 @@ class ScreenMain(MDScreen):
                 layar.ids.lb_comm.text = teks_status
 
             if(count_starting <= 0):
-                screen_slm.ids.lb_test_subtitle.text = "HASIL PENGUKURAN"
+                screen_slm.ids.lb_test_subtitle.text = "MENGUKUR..." if flag_play else "HASIL PENGUKURAN"
                 screen_slm.ids.lb_sound.text = str(np.round(dt_slm_value, 2))
                 screen_wtm.ids.lb_test_subtitle.text = "HASIL PENGUKURAN"
                 screen_wtm.ids.lb_window_tint.text = str(np.round(dt_wtm_value, 2))
@@ -889,7 +890,7 @@ class ScreenMain(MDScreen):
         db_slm_value = np.array([0.0])
 
     def regular_get_data_slm(self, dt):
-        global flag_play
+        global flag_play, slm_ada_hasil
         global dt_slm_value
         global db_slm_value, count_starting, count_get_data
         try:
@@ -900,6 +901,7 @@ class ScreenMain(MDScreen):
                     count_get_data -= 1
                 elif(count_get_data <= 0):
                     flag_play = False
+                    slm_ada_hasil = True
                     Clock.unschedule(self.regular_get_data_slm)
                     tutup_stream_mic()
                     return
@@ -995,16 +997,9 @@ class ScreenMain(MDScreen):
             print(f"ERROR saat memuat CSV WTM: {e}")
 
     def exec_start_slm(self):
-        global flag_play
+        """Buka layar SLM dalam keadaan siap. Pengukuran baru dimulai saat tombol MULAI ditekan."""
         if not flag_play:
-            try:
-                self.reset_data()
-                buka_stream_mic()
-                Clock.schedule_interval(self.regular_get_data_slm, GET_DATA_INTERVAL)
-                self.manager.current = 'screen_slm'
-                flag_play = True
-            except Exception as e:
-                toast(f"Error memulai audio stream: {e}")
+            self.manager.current = 'screen_slm'
 
     def exec_start_wtm(self):
         global flag_play
@@ -1104,34 +1099,56 @@ class ScreenSLM(MDScreen):
         dt_slm_value = 0.0
         db_slm_value = np.array([0.0])
 
-    def exec_start(self):
-        global flag_play
-
-        screen_main = self.screen_manager.get_screen('screen_main')
+    def on_enter(self, *args):
+        """Layar SLM dibuka dalam keadaan siap; pengukuran menunggu tombol MULAI."""
+        global slm_ada_hasil
+        if flag_play:
+            return
         self.reset_data()
+        slm_ada_hasil = False
+        self._tampilkan_siap()
 
-        if(not flag_play):
+    def _tampilkan_siap(self):
+        self.ids.lb_test_subtitle.text = "SIAP MENGUKUR"
+        self.ids.lb_sound.text = "-"
+        self.ids.lb_test_result.text = ""
+        self.ids.lb_info.text = (f"Tekan tombol MULAI, lalu bunyikan klakson setelah hitung mundur selesai.\n"
+                                 f"Ambang batas kebisingan klakson {STANDARD_MIN_SLM} dB hingga {STANDARD_MAX_SLM} dB.")
+
+    def exec_start(self):
+        """Tombol MULAI / ULANGI: hitung mundur lalu ukur."""
+        global flag_play, slm_ada_hasil
+        if flag_play:
+            return
+        if not flag_slm_stat:
+            toast("Mic SLM tidak terhubung (SLM Offline). Periksa mic terlebih dahulu.", duration=4)
+            return
+        screen_main = self.screen_manager.get_screen('screen_main')
+        try:
+            self.reset_data()
+            slm_ada_hasil = False
+            Clock.unschedule(screen_main.regular_get_data_slm)
             buka_stream_mic()
             Clock.schedule_interval(screen_main.regular_get_data_slm, GET_DATA_INTERVAL)
             flag_play = True
+            self.ids.lb_test_subtitle.text = "MEMULAI PENGUKURAN"
+            self.ids.lb_sound.text = str(COUNT_STARTING)
+            self.ids.lb_info.text = "Silahkan Nyalakan Klakson Kendaraan"
+        except Exception as e:
+            flag_play = False
+            tutup_stream_mic()
+            toast(f"Error memulai pengukuran SLM: {e}", duration=4)
 
     def exec_reload(self):
-        global flag_play
-        toast("Mengulang pengujian SLM...")
-        try:
-            screen_main = self.screen_manager.get_screen('screen_main')
-            self.reset_data()
-            self.ids.bt_reload.disabled = True
-            if not flag_play:
-                buka_stream_mic()
-                Clock.schedule_interval(screen_main.regular_get_data_slm, GET_DATA_INTERVAL)
-                flag_play = True
-        except Exception as e:
-            toast(f"ERROR saat reload SLM: {e}", duration=4)
+        """Ulangi pengukuran (sama dengan MULAI)."""
+        self.exec_start()
 
     def exec_save(self):
         global mydb, dt_slm_flag, dt_slm_value, dt_slm_user, dt_slm_post, dt_no_antrian
-        
+
+        if flag_play or not slm_ada_hasil:
+            toast("Belum ada hasil pengukuran. Tekan MULAI terlebih dahulu.")
+            return
         try:
             toast("Menyimpan hasil SLM...")
             self.screen_manager.get_screen('screen_main').exec_reload_database()
@@ -1156,14 +1173,17 @@ class ScreenSLM(MDScreen):
             self.ids.bt_save.disabled = False
 
     def exec_navigate_menu(self):
-        global flag_play
+        global flag_play, slm_ada_hasil
         try:
+            # Hentikan pengukuran yang mungkin masih berjalan, supaya timer tidak dobel saat MULAI berikutnya
+            Clock.unschedule(self.screen_manager.get_screen('screen_main').regular_get_data_slm)
             tutup_stream_mic()
             self.reset_data()
             flag_play = False
+            slm_ada_hasil = False
             self.manager.current = 'screen_menu'
         except Exception as e:
-            toast(f"ERROR kembali ke menu: {e}", duration=4) 
+            toast(f"ERROR kembali ke menu: {e}", duration=4)
 
 
 
