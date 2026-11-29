@@ -15,7 +15,7 @@
                     
             Image:
                 id: logo
-                source:'assets/images/logo-trb.png'
+                source: app.logo_company
                 size_hint_x: 0.15
                 allow_stretch: True 
 
@@ -34,7 +34,7 @@
 
 				MDLabel:
 					id: lb_subtitle            
-					text: "SPEED & SIDE SLIP METER"
+					text: "SOUND LEVEL & WINDOW TINT METER"
 					halign: "left"
 					valign: "middle"
 					font_style: 'H5'
@@ -202,7 +202,7 @@
 							md_bg_color: "#4471C4"
 							size_hint_x: 0.2
 							on_press: root.exec_reload_table()
-						
+
 						MDRectangleFlatIconButton:
 							id: bt_calibrate
 							icon: "gauge"
@@ -211,7 +211,7 @@
 							text_color: "#EEEEEE"
 							md_bg_color: "#2CA02C"
 							size_hint_x: 0.2
-							on_press: root.manager.current = 'screen_calibration'
+							on_press: root.manager.current = 'screen_calibration_slm'
 
 						MDRectangleFlatIconButton:
 							id: bt_logout
@@ -252,13 +252,6 @@
 							size_hint_x: 0.08
 
 						MDLabel:
-							text: "Head Lamp"
-							halign: "left"
-							valign: "middle"
-							font_style: 'Subtitle1'
-							size_hint_x: 0.07
-
-						MDLabel:
 							text: "Sound Level"
 							halign: "left"
 							valign: "middle"
@@ -277,7 +270,7 @@
 							halign: "left"
 							valign: "middle"
 							font_style: 'Subtitle1'
-							size_hint_x: 0.12
+							size_hint_x: 0.19
 
 						MDLabel:
 							text: "Merk"
@@ -342,7 +335,7 @@
 				
 				AsyncImage:
 					id: img_pemkab
-					source:'assets/images/logo-sorong.png'
+					source:'assets/images/logo-pandeglang.png'
 					size_hint_x: 0.1
 					allow_stretch: True  
 
@@ -358,7 +351,7 @@
 
 					MDLabel:
 						id: lb_pemkab
-						text: "PEMERINTAH KABUPATEN SORONG"
+						text: "PEMERINTAH KABUPATEN PANDEGLANG"
 						halign: "left"
 						valign: "middle"
 						theme_text_color: "Custom"
@@ -385,7 +378,7 @@
 
 					MDLabel:
 						id: lb_unit_address
-						text: " Klamasen, Distrik Mariat, Kabupaten Sorong, Papua Barat Daya. 98416"
+						text: "Jl. Sukamanah, Kaduhejo, Kabupaten Pandeglang, Banten. 42252"
 						halign: "left"
 						valign: "middle"
 						md_bg_color: "#EEEEEE"

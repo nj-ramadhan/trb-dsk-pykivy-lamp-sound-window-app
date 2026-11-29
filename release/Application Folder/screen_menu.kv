@@ -16,7 +16,7 @@
                     
             Image:
                 id: logo
-                source:'assets/images/logo-trb.png'
+                source: app.logo_company
                 size_hint_x: 0.15
                 allow_stretch: True 
 
@@ -35,7 +35,7 @@
 
 				MDLabel:
 					id: lb_subtitle            
-					text: "SPEED & SIDE SLIP METER"
+					text: "SOUND LEVEL & WINDOW TINT METER"
 					halign: "left"
 					valign: "middle"
 					font_style: 'H5'
@@ -259,23 +259,6 @@
 							size_hint_x: 1
 							spacing: 30
 							
-							MDCard:
-								size_hint: 1, 0.3
-								ripple_behavior: True
-								on_press: root.exec_start_hlm()
-								md_bg_color: "#7a7a7aff"
-								padding: 10
-								Image:
-									source:'assets/images/Headlamp.png'
-									size_hint_x: 0.3
-									allow_stretch: True 
-								MDLabel:
-									text: "HEADLAMP METER"
-									theme_text_color: "Custom"
-									font_style: 'H4'
-									valign: "middle"
-									text_color: "#eeeeeeff"
-									halign: "center"
 
 							MDCard:
 								size_hint: 1, 0.3
@@ -340,7 +323,7 @@
 				
 				AsyncImage:
 					id: img_pemkab
-					source:'assets/images/logo-sorong.png'
+					source:'assets/images/logo-pandeglang.png'
 					size_hint_x: 0.1
 					allow_stretch: True  
 
@@ -356,7 +339,7 @@
 
 					MDLabel:
 						id: lb_pemkab
-						text: "PEMERINTAH KABUPATEN SORONG"
+						text: "PEMERINTAH KABUPATEN PANDEGLANG"
 						halign: "left"
 						valign: "middle"
 						theme_text_color: "Custom"
@@ -383,7 +366,7 @@
 
 					MDLabel:
 						id: lb_unit_address
-						text: " Klamasen, Distrik Mariat, Kabupaten Sorong, Papua Barat Daya. 98416"
+						text: "Jl. Sukamanah, Kaduhejo, Kabupaten Pandeglang, Banten. 42252"
 						halign: "left"
 						valign: "middle"
 						md_bg_color: "#EEEEEE"

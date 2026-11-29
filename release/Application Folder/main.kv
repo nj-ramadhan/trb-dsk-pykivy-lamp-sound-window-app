@@ -7,8 +7,8 @@
 #:include screen_menu.kv
 #:include screen_wtm.kv
 #:include screen_slm.kv
-#:include screen_hlm.kv
-#:include screen_calibration.kv
+#:include screen_calibration_slm.kv
+
 
 # ScreenManager:
 <RootScreen>:
@@ -45,12 +45,7 @@
         name: 'screen_slm'
         screen_manager: screen_manager
 
-    ScreenHLM:
-        id: screen_hlm
-        name: 'screen_hlm'
+    ScreenCalibrationSLM:
+        id: screen_calibration_slm
+        name: 'screen_calibration_slm'
         screen_manager: screen_manager
-
-    ScreenCalibration:
-        id: screen_calibration
-        name: 'screen_calibration'
-        screen_manager: screen_manager  
